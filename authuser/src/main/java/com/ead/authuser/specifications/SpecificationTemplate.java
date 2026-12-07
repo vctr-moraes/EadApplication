@@ -21,7 +21,6 @@ public class SpecificationTemplate {
         @Spec(path = "username", spec = Like.class),
         @Spec(path = "fullName", spec = LikeIgnoreCase.class)
     })
-
     public interface UserSpecification extends Specification<UserModel> { }
 
     public static Specification<UserModel> userCourseId(final UUID courseId) {

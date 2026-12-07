@@ -22,7 +22,7 @@ public class ResolverConfig implements WebMvcConfigurer {
         argumentResolvers.add(new SpecificationArgumentResolver());
 
         var pegeableResolver = new PageableHandlerMethodArgumentResolver();
-        pegeableResolver.setFallbackPageable(PageRequest.of(0, 2));
+        pegeableResolver.setFallbackPageable(PageRequest.of(0, 10));
         
         argumentResolvers.add(pegeableResolver);
     }
