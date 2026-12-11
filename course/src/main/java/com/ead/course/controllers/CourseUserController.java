@@ -1,26 +1,38 @@
 package com.ead.course.controllers;
 
 import com.ead.course.clients.AuthUserClient;
+import com.ead.course.dtos.SubscriptionRecordDto;
 import com.ead.course.dtos.UserRecordDto;
+import com.ead.course.enums.UserStatus;
+import com.ead.course.models.CourseModel;
+import com.ead.course.services.CourseService;
+import com.ead.course.services.CourseUserService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @RestController
 public class CourseUserController {
 
     final AuthUserClient authUserClient;
+    final CourseService courseService;
+    final CourseUserService courseUserService;
 
-    public CourseUserController(AuthUserClient authUserClient) {
+    public CourseUserController(AuthUserClient authUserClient,
+                                CourseService courseService,
+                                CourseUserService courseUserService) {
+
         this.authUserClient = authUserClient;
+        this.courseService = courseService;
+        this.courseUserService = courseUserService;
     }
 
     @GetMapping("/courses/{courseId}/users")
@@ -31,5 +43,28 @@ public class CourseUserController {
         var response = authUserClient.getAllUsersByCourse(courseId, pageable);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
+    }
+
+    @PostMapping("/courses/{courseId}/users/subscription")
+    public ResponseEntity<Object> saveSubscriptionUserInCourse(
+        @PathVariable(value = "courseId") UUID courseId,
+        @RequestBody @Valid SubscriptionRecordDto subscriptionRecordDto) {
+
+        Optional<CourseModel> courseModelOptional = courseService.findById(courseId);
+
+        if (courseUserService.existsByCourseAndUserId(courseModelOptional.get(), subscriptionRecordDto.userId())) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Error: subscription already exists!");
+        }
+
+        var responseUser = authUserClient.getOneUserById(subscriptionRecordDto.userId());
+
+        if (responseUser.getBody().userStatus().equals(UserStatus.BLOCKED)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("Error: user is blocked.");
+        }
+
+        var courseUserModel = courseUserService.saveAndSubscriptionUserInCourse(
+                courseModelOptional.get().convertToCourseUserModel(subscriptionRecordDto.userId()));
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(courseUserModel);
     }
 }
