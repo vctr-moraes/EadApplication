@@ -101,4 +101,12 @@ public class UserServiceImpl implements UserService {
 
         return userRepository.save(userModel);
     }
+
+    @Override
+    public UserModel registerInstructor(UserModel user) {
+        user.setUserType(UserType.INSTRUCTOR);
+        user.setLastUpdateDate(LocalDateTime.now(ZoneId.of("UTC")));
+
+        return userRepository.save(user);
+    }
 }
