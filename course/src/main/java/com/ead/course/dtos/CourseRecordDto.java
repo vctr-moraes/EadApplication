@@ -20,7 +20,7 @@ public record CourseRecordDto(
     @NotNull(message = "CourseLevel is mandatory")
     CourseLevel courseLevel,
 
-    @NotNull(message = "UserInstructor is mandatory")
+    @NotNull(message = "UserInstructorId is mandatory")
     UUID userInstructorId,
 
     String imageUrl) { }
